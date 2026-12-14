@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand: #A3365A; --brand-dark: #7e2646; --brand-soft: #faf1f4;
+      --gold: #b8924a; --ink: #231a1e; --muted: #7a6d72; --line: #eadfe3; --bg: #fbf8f6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 36px 20px 64px; }
+    .wrap.wide { max-width: 780px; }
+    .brand { text-align: center; margin-bottom: 24px; }
+    .brand .studio { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+    .brand h1 { font-size: 26px; font-weight: 600; margin: 10px 0 6px; letter-spacing: -.01em; }
+    .brand p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(35,26,30,.04), 0 8px 24px rgba(163,54,90,.06); }
+    label { display: block; font-size: 13px; font-weight: 500; margin: 0 0 6px; }
+    .field { margin-bottom: 16px; }
+    .field .opt { color: var(--muted); font-weight: 400; }
+    input[type=text], input[type=tel], input[type=date], input[type=password], input[type=search], textarea {
+      width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink);
+      border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fff;
+    }
+    textarea { resize: vertical; min-height: 110px; }
+    input:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(163,54,90,.12); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .two { grid-template-columns: 1fr; gap: 0; } }
+
+    button { font: inherit; cursor: pointer; }
+    button.primary { padding: 13px 22px; border: 0; border-radius: 10px; background: var(--brand); color: #fff; font-weight: 600; transition: background .15s; }
+    button.primary:hover { background: var(--brand-dark); }
+    button.primary:disabled { opacity: .6; cursor: default; }
+    button.block { width: 100%; }
+    button.ghost { padding: 9px 14px; border: 1px solid var(--line); background: #fff; border-radius: 10px; font-size: 13.5px; color: var(--ink); }
+    button.ghost:hover { border-color: var(--brand); color: var(--brand); }
+    .row { display: flex; gap: 10px; }
+    .row input { flex: 1; min-width: 0; }
+    .row button { white-space: nowrap; }
+    .hint { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+
+    .tabs { display: flex; background: #f1e9ec; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+    .tab { flex: 1; text-align: center; padding: 10px; border: 0; background: transparent; border-radius: 9px; font-weight: 600; font-size: 14px; color: var(--muted); }
+    .tab.on { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(35,26,30,.1); }
+
+    .msg { margin-top: 14px; padding: 11px 14px; border-radius: 10px; font-size: 14px; }
+    .msg.ok { background: #edf6ef; color: #2f6b44; }
+    .msg.err { background: #fbeeee; color: #a02c2c; }
+
+    #results { margin-top: 20px; }
+    .greet { font-size: 15px; margin: 0 0 14px; color: var(--muted); }
+    .greet b { color: var(--ink); font-weight: 600; }
+    .qa { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { font-weight: 600; font-size: 11.5px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+    .badge.done { background: #edf6ef; color: #2f6b44; }
+    .badge.wait { background: #fbf3e4; color: #8a6420; }
+    .q { font-weight: 500; margin: 0 0 12px; white-space: pre-wrap; }
+    .a { background: var(--brand-soft); border-left: 3px solid var(--brand); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; white-space: pre-wrap; }
+    .a .lbl { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); font-weight: 600; margin-bottom: 4px; }
+    .pending { color: var(--muted); font-size: 14px; font-style: italic; }
+    .empty { text-align: center; padding: 26px 10px; color: var(--muted); font-size: 14.5px; }
+
+    /* team */
+    .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .bar input[type=search] { flex: 1; min-width: 180px; padding: 10px 14px; font-size: 15px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip { padding: 7px 14px; border: 1px solid var(--line); background: #fff; border-radius: 999px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+    .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .who { font-weight: 600; font-size: 15.5px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin: 2px 0 10px; }
+    .sub a { color: var(--brand); text-decoration: none; font-weight: 500; }
+    .sub a:hover { text-decoration: underline; }
+    .qa textarea { min-height: 84px; font-size: 15px; margin-bottom: 10px; }
+    .savebar { display: flex; align-items: center; gap: 12px; }
+    .saved { font-size: 13px; color: #2f6b44; }
+    .hidden { display: none !important; }
+  </style>
+  <title>Ask Your Questions | Anshul Saraogi Makeup &amp; Studio</title>
+</head>
+<body>
+
+<!-- ================= BRIDE ================= -->
+<div id="bride" class="wrap hidden">
+  <div class="brand">
+    <div class="studio">Anshul Saraogi Makeup &amp; Studio</div>
+    <h1>Ask Your Questions</h1>
+    <p>Ask us anything, and see our replies right here.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="ask">Ask a question</button>
+    <button class="tab" data-tab="replies">My replies</button>
+  </div>
+
+  <div id="pane-ask" class="card">
+    <form id="askForm" novalidate>
+      <div class="two">
+        <div class="field"><label for="nm">Your name</label><input id="nm" type="text" autocomplete="name"></div>
+        <div class="field"><label for="ph">Mobile number</label><input id="ph" type="tel" inputmode="numeric" placeholder="10-digit number" autocomplete="tel"></div>
+      </div>
+      <div class="field"><label for="dt">Event date <span class="opt">(optional)</span></label><input id="dt" type="date"></div>
+      <div class="field"><label for="qn">Your question</label><textarea id="qn" placeholder="Type your question here"></textarea></div>
+      <button class="primary block" id="askBtn" type="submit">Send question</button>
+      <div id="askMsg"></div>
+    </form>
+  </div>
+
+  <div id="pane-replies" class="hidden">
+    <div class="card">
+      <form id="viewForm" novalidate>
+        <label for="ph2">Mobile number</label>
+        <div class="row">
+          <input id="ph2" type="tel" inputmode="numeric" placeholder="10-digit number used while asking">
+          <button class="primary" id="viewBtn" type="submit">View</button>
+        </div>
+        <p class="hint">You will only see questions submitted with this number.</p>
+      </form>
+    </div>
+    <div id="results"></div>
+  </div>
+</div>
+
+<!-- ================= TEAM ================= -->
+<div id="team" class="wrap wide hidden">
+  <div class="brand">
+    <div class="studio">Anshul Saraogi Makeup &amp; Studio</div>
+    <h1>Bride Questions</h1>
+    <p id="teamSub">Team access only.</p>
+  </div>
+
+  <div id="gate" class="card" style="max-width:420px;margin:0 auto">
+    <form id="gateForm">
+      <label for="pin">Team PIN</label>
+      <div class="row">
+        <input id="pin" type="password" autocomplete="current-password">
+        <button class="primary" id="gateBtn" type="submit">Open</button>
+      </div>
+      <div id="gateMsg"></div>
+    </form>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="bar">
+      <input id="search" type="search" placeholder="Search name, number or question">
+      <button class="ghost" id="refresh" type="button">Refresh</button>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="pending">Pending <span id="cPending"></span></button>
+      <button class="chip" data-f="answered">Answered <span id="cAnswered"></span></button>
+      <button class="chip" data-f="all">All <span id="cAll"></span></button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+  // ================================================================
+  //  PASTE YOUR WEB APP URL BETWEEN THE QUOTES BELOW (the link ending in /exec)
+  // ================================================================
+  var API_URL = 'https://script.google.com/macros/s/AKfycbztlTAWsxrR2T22yq49ugwHwTjscCety_GLwkO8EZAteeHBoz5X2T0iE81rnOUVcnkeCg/exec';
+  // ================================================================
+
+  // Page mode: add ?page=team to this file's address for the team view
+  var MODE = (new URLSearchParams(window.location.search).get('page') === 'team') ? 'team' : 'bride';
+
+  // Connects this page to your Google Sheet through the web app
+  var google = { script: { run: (function () {
+    function make(ok, fail) {
+      return new Proxy({}, { get: function (t, name) {
+        if (name === 'withSuccessHandler') return function (f) { return make(f, fail); };
+        if (name === 'withFailureHandler') return function (f) { return make(ok, f); };
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ fn: name, args: args }),
+            redirect: 'follow'
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j && j.__error) { if (fail) fail(new Error(j.__error)); }
+            else if (ok) ok(j);
+          })
+          .catch(function (e) { if (fail) fail(e); });
+        };
+      } });
+    }
+    return make(null, null);
+  })() } };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function msg(el, text, kind) { el.innerHTML = text ? '<div class="msg ' + kind + '">' + esc(text) + '</div>' : ''; }
+
+  /* ============ BRIDE ============ */
+  function initBride() {
+    $('bride').classList.remove('hidden');
+    var today = new Date();
+    $('dt').min = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+
+    $('nm').value = lsGet('qa_name');
+    $('ph').value = lsGet('qa_phone');
+    $('ph2').value = lsGet('qa_phone');
+
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    });
+
+    $('askForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = $('askBtn');
+      btn.disabled = true; btn.textContent = 'Sending…'; msg($('askMsg'), '');
+      google.script.run
+        .withSuccessHandler(function (res) {
+          btn.disabled = false; btn.textContent = 'Send question';
+          if (!res.ok) { msg($('askMsg'), res.message, 'err'); return; }
+          lsSet('qa_name', $('nm').value.trim());
+          lsSet('qa_phone', $('ph').value.replace(/\D/g, '').slice(-10));
+          $('qn').value = '';
+          $('ph2').value = $('ph').value;
+          showTab('replies');
+          loadReplies(true);
+        })
+        .withFailureHandler(function () {
+          btn.disabled = false; btn.textContent = 'Send question';
+          msg($('askMsg'), 'Something went wrong. Please try again.', 'err');
+        })
+        .submitQuestion({ name: $('nm').value, phone: $('ph').value, date: $('dt').value, question: $('qn').value });
+    });
+
+    $('viewForm').addEventListener('submit', function (e) { e.preventDefault(); loadReplies(false); });
+
+    // returning bride: open straight on her replies
+    if (lsGet('qa_phone')) { showTab('replies'); loadReplies(false); }
+  }
+
+  function showTab(t) {
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
+    $('pane-ask').classList.toggle('hidden', t !== 'ask');
+    $('pane-replies').classList.toggle('hidden', t !== 'replies');
+  }
+
+  function loadReplies(justSent) {
+    var btn = $('viewBtn'), out = $('results');
+    btn.disabled = true; btn.textContent = 'Checking…'; out.innerHTML = '';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false; btn.textContent = 'View';
+        if (!res.ok) { out.innerHTML = '<div class="msg err">' + esc(res.message) + '</div>'; return; }
+        lsSet('qa_phone', $('ph2').value.replace(/\D/g, '').slice(-10));
+        renderReplies(res, justSent);
+      })
+      .withFailureHandler(function () {
+        btn.disabled = false; btn.textContent = 'View';
+        out.innerHTML = '<div class="msg err">Something went wrong. Please try again.</div>';
+      })
+      .lookupQueries($('ph2').value);
+  }
+
+  function renderReplies(res, justSent) {
+    var out = $('results');
+    if (!res.items.length) {
+      out.innerHTML = '<div class="empty">No questions found for this number.<br>Check the number or ask a new question.</div>';
+      return;
+    }
+    var html = '';
+    if (justSent) html += '<div class="msg ok" style="margin:0 0 16px">Question sent. Our team will reply here soon.</div>';
+    html += '<p class="greet">' + (res.name ? 'Hi <b>' + esc(res.name) + '</b>, here' : 'Here') + ' are your questions and our replies.</p>';
+    res.items.forEach(function (i) {
+      html += '<div class="qa">' +
+        '<div class="meta"><span>' + esc(i.asked ? 'Asked on ' + i.asked : '') + '</span>' +
+        '<span class="badge ' + (i.answered ? 'done">Answered' : 'wait">Awaiting reply') + '</span></div>' +
+        '<p class="q">' + esc(i.question) + '</p>' +
+        (i.answered
+          ? '<div class="a"><span class="lbl">Our reply</span>' + esc(i.answer) + '</div>'
+          : '<div class="pending">Our team is working on your reply.</div>') +
+        '</div>';
+    });
+    out.innerHTML = html;
+  }
+
+  /* ============ TEAM ============ */
+  var pinVal = '', items = [], filter = 'pending', drafts = {};
+
+  function initTeam() {
+    $('team').classList.remove('hidden');
+
+    $('gateForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      pinVal = $('pin').value;
+      loadTeam(true);
+    });
+
+    var saved = ssGet('qa_pin');
+    if (saved) { pinVal = saved; loadTeam(true); }
+
+    $('refresh').addEventListener('click', function () { loadTeam(false); });
+    $('search').addEventListener('input', renderTeam);
+    $('chips').addEventListener('click', function (e) {
+      var c = e.target.closest('.chip'); if (!c) return;
+      filter = c.getAttribute('data-f');
+      document.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === c); });
+      renderTeam();
+    });
+
+    $('list').addEventListener('input', function (e) {
+      if (e.target.classList.contains('ans')) drafts[e.target.getAttribute('data-row')] = e.target.value;
+    });
+    $('list').addEventListener('click', function (e) {
+      var b = e.target.closest('.save'); if (!b) return;
+      saveAnswer(b);
+    });
+  }
+
+  function loadTeam(fromGate) {
+    var gbtn = $('gateBtn');
+    if (fromGate) { gbtn.disabled = true; gbtn.textContent = 'Checking…'; msg($('gateMsg'), ''); }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        gbtn.disabled = false; gbtn.textContent = 'Open';
+        if (!res.ok) {
+          ssSet('qa_pin', '');
+          $('gate').classList.remove('hidden'); $('app').classList.add('hidden');
+          msg($('gateMsg'), res.message, 'err');
+          return;
+        }
+        ssSet('qa_pin', pinVal);
+        items = res.items;
+        $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+        $('teamSub').textContent = 'Read questions and type replies. Brides see them instantly.';
+        renderTeam();
+      })
+      .withFailureHandler(function () {
+        gbtn.disabled = false; gbtn.textContent = 'Open';
+        msg($('gateMsg'), 'Something went wrong. Please try again.', 'err');
+      })
+      .teamList(pinVal);
+  }
+
+  function renderTeam() {
+    var pending = items.filter(function (i) { return !i.answered; }).length;
+    $('cPending').textContent = '(' + pending + ')';
+    $('cAnswered').textContent = '(' + (items.length - pending) + ')';
+    $('cAll').textContent = '(' + items.length + ')';
+
+    var q = $('search').value.trim().toLowerCase();
+    var shown = items.filter(function (i) {
+      if (filter === 'pending' && i.answered) return false;
+      if (filter === 'answered' && !i.answered) return false;
+      if (!q) return true;
+      return (i.name + ' ' + i.phone + ' ' + i.question).toLowerCase().indexOf(q) > -1;
+    });
+
+    if (!shown.length) {
+      $('list').innerHTML = '<div class="empty">' + (filter === 'pending' && !q ? 'All caught up. No pending questions.' : 'Nothing to show here.') + '</div>';
+      return;
+    }
+
+    $('list').innerHTML = shown.map(function (i) {
+      var d = drafts[i.row] !== undefined ? drafts[i.row] : i.answer;
+      var wa = i.phone ? '<a href="https://wa.me/91' + esc(i.phone) + '" target="_blank" rel="noopener">' + esc(i.phone) + ' (WhatsApp)</a>' : '';
+      return '<div class="qa">' +
+        '<div class="meta"><span class="who">' + esc(i.name || 'Unnamed') + '</span>' +
+        '<span class="badge ' + (i.answered ? 'done">Answered' : 'wait">Pending') + '</span></div>' +
+        '<div class="sub">' + wa +
+          (i.eventDate ? ' &nbsp;·&nbsp; Event: ' + esc(i.eventDate) : '') +
+          (i.asked ? ' &nbsp;·&nbsp; Asked: ' + esc(i.asked) : '') + '</div>' +
+        '<p class="q">' + esc(i.question) + '</p>' +
+        '<textarea class="ans" data-row="' + i.row + '" placeholder="Type your reply">' + esc(d) + '</textarea>' +
+        '<div class="savebar"><button class="primary save" data-row="' + i.row + '">' + (i.answered ? 'Update reply' : 'Send reply') + '</button>' +
+        '<span class="saved" id="s' + i.row + '"></span></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function saveAnswer(btn) {
+    var row = Number(btn.getAttribute('data-row'));
+    var item = items.filter(function (i) { return i.row === row; })[0];
+    if (!item) return;
+    var ta = document.querySelector('.ans[data-row="' + row + '"]');
+    var text = ta.value.trim();
+    var status = $('s' + row);
+    btn.disabled = true; btn.textContent = 'Saving…'; status.textContent = '';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        btn.disabled = false;
+        if (!res.ok) { btn.textContent = item.answered ? 'Update reply' : 'Send reply'; status.style.color = '#a02c2c'; status.textContent = res.message; return; }
+        item.answer = text; item.answered = text.length > 0;
+        delete drafts[row];
+        renderTeam();
+        var s2 = $('s' + row); if (s2) s2.textContent = 'Saved';
+      })
+      .withFailureHandler(function () {
+        btn.disabled = false; btn.textContent = item.answered ? 'Update reply' : 'Send reply';
+        status.style.color = '#a02c2c'; status.textContent = 'Could not save. Try again.';
+      })
+      .teamAnswer(pinVal, row, item.question, text);
+  }
+
+  if (MODE === 'team') initTeam(); else initBride();
+</script>
+</body>
+</html>
