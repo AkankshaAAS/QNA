@@ -104,7 +104,6 @@
         <div class="field"><label for="nm">Your name</label><input id="nm" type="text" autocomplete="name"></div>
         <div class="field"><label for="ph">Mobile number</label><input id="ph" type="tel" inputmode="numeric" placeholder="10-digit number" autocomplete="tel"></div>
       </div>
-      <div class="field"><label for="dt">Event date <span class="opt">(optional)</span></label><input id="dt" type="date"></div>
       <div class="field"><label for="qn">Your question</label><textarea id="qn" placeholder="Type your question here"></textarea></div>
       <button class="primary block" id="askBtn" type="submit">Send question</button>
       <div id="askMsg"></div>
@@ -177,18 +176,31 @@
         if (name === 'withFailureHandler') return function (f) { return make(ok, f); };
         return function () {
           var args = Array.prototype.slice.call(arguments);
-          fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ fn: name, args: args }),
-            redirect: 'follow'
-          })
-          .then(function (r) { return r.json(); })
-          .then(function (j) {
-            if (j && j.__error) { if (fail) fail(new Error(j.__error)); }
-            else if (ok) ok(j);
-          })
-          .catch(function (e) { if (fail) fail(e); });
+          var body = JSON.stringify({ fn: name, args: args });
+          function attempt(n) {
+            var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+            fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: body,
+              redirect: 'follow',
+              signal: ctl ? ctl.signal : undefined
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              clearTimeout(timer);
+              if (j && j.__error) { if (fail) fail(new Error(j.__error)); }
+              else if (ok) ok(j);
+            })
+            .catch(function (e) {
+              clearTimeout(timer);
+              // lookups are safe to retry once; sending/saving is not retried (avoids duplicates)
+              if (n < 1 && (name === 'lookupQueries' || name === 'teamList')) { attempt(n + 1); return; }
+              if (fail) fail(e);
+            });
+          }
+          attempt(0);
         };
       } });
     }
@@ -210,8 +222,6 @@
   /* ============ BRIDE ============ */
   function initBride() {
     $('bride').classList.remove('hidden');
-    var today = new Date();
-    $('dt').min = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
 
     $('nm').value = lsGet('qa_name');
     $('ph').value = lsGet('qa_phone');
@@ -240,7 +250,7 @@
           btn.disabled = false; btn.textContent = 'Send question';
           msg($('askMsg'), 'Something went wrong. Please try again.', 'err');
         })
-        .submitQuestion({ name: $('nm').value, phone: $('ph').value, date: $('dt').value, question: $('qn').value });
+        .submitQuestion({ name: $('nm').value, phone: $('ph').value, question: $('qn').value });
     });
 
     $('viewForm').addEventListener('submit', function (e) { e.preventDefault(); loadReplies(false); });
@@ -378,7 +388,6 @@
         '<div class="meta"><span class="who">' + esc(i.name || 'Unnamed') + '</span>' +
         '<span class="badge ' + (i.answered ? 'done">Answered' : 'wait">Pending') + '</span></div>' +
         '<div class="sub">' + wa +
-          (i.eventDate ? ' &nbsp;·&nbsp; Event: ' + esc(i.eventDate) : '') +
           (i.asked ? ' &nbsp;·&nbsp; Asked: ' + esc(i.asked) : '') + '</div>' +
         '<p class="q">' + esc(i.question) + '</p>' +
         '<textarea class="ans" data-row="' + i.row + '" placeholder="Type your reply">' + esc(d) + '</textarea>' +
